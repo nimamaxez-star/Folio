@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04060C">
+<title>Folio</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Folio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04060C;
+    --panel: #0A1120;
+    --panel2: #101B33;
+    --line: rgba(110, 150, 255, 0.18);
+    --blue: #2F6BFF;
+    --blue2: #5B8CFF;
+    --ice: #A9C2FF;
+    --text: #EAF0FF;
+    --muted: #8793B3;
+    --danger: #FF6B7D;
+    --stage-h: min(58dvh, 640px);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Vazirmatn', Tahoma, system-ui, sans-serif;
+    line-height: 1.8;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  body.noscroll { overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--blue2); outline-offset: 2px; }
+  svg { display: block; }
+
+  /* ---------- common bits ---------- */
+  .icon-round {
+    position: relative; flex: none;
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--panel); border: 1px solid var(--line); color: var(--ice);
+    transition: transform .12s, border-color .2s, box-shadow .2s;
+  }
+  .icon-round:active { transform: scale(.92); }
+  .icon-round.on { border-color: var(--blue); box-shadow: 0 0 18px rgba(47, 107, 255, .55); }
+
+  .btn-main {
+    width: 100%; border: none; border-radius: 14px; padding: 12px 18px;
+    font-weight: 700; font-size: 1rem; color: #fff;
+    background: linear-gradient(135deg, var(--blue), #1B47C9);
+    box-shadow: 0 8px 26px rgba(47, 107, 255, .35);
+    transition: transform .1s, opacity .2s;
+  }
+  .btn-main:active { transform: scale(.98); }
+  .btn-main:disabled { opacity: .4; box-shadow: none; cursor: not-allowed; }
+  .btn-soft {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--line); background: var(--panel2); color: var(--ice);
+    border-radius: 12px; padding: 8px 16px; font-weight: 500; font-size: .92rem;
+  }
+  .btn-soft:active { transform: scale(.97); }
+  .btn-ghost {
+    background: transparent; border: none; color: var(--muted); padding: 8px 12px; border-radius: 10px;
+  }
+
+  /* قاب با علامت‌های برش (crop marks) */
+  .crop {
+    --m: var(--blue); --s: 18px; --t: 2px;
+    background:
+      linear-gradient(var(--m), var(--m)) top right / var(--s) var(--t) no-repeat,
+      linear-gradient(var(--m), var(--m)) top right / var(--t) var(--s) no-repeat,
+      linear-gradient(var(--m), var(--m)) top left / var(--s) var(--t) no-repeat,
+      linear-gradient(var(--m), var(--m)) top left / var(--t) var(--s) no-repeat,
+      linear-gradient(var(--m), var(--m)) bottom right / var(--s) var(--t) no-repeat,
+      linear-gradient(var(--m), var(--m)) bottom right / var(--t) var(--s) no-repeat,
+      linear-gradient(var(--m), var(--m)) bottom left / var(--s) var(--t) no-repeat,
+      linear-gradient(var(--m), var(--m)) bottom left / var(--t) var(--s) no-repeat;
+  }
+
+  /* ---------- Welcome ---------- */
+  .welcome {
+    position: fixed; inset: 0; z-index: 80; overflow-y: auto;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -5%, rgba(47, 107, 255, .35), transparent 70%),
+      var(--bg);
+    display: grid; place-items: center; padding: 28px 22px;
+  }
+  .welcome-inner { width: min(420px, 100%); position: relative; padding: 34px 26px 28px; }
+  .welcome-inner.crop { --s: 26px; --t: 3px; }
+  .w-logo { width: 78px; height: 78px; margin: 0 auto 18px; border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 0 40px rgba(47, 107, 255, .35); }
+  .w-logo svg { width: 100%; height: 100%; }
+  .welcome h1 { font-size: 2.1rem; font-weight: 800; text-align: center; line-height: 1.4; }
+  .welcome .sub { text-align: center; color: var(--muted); margin: 6px 0 22px; font-size: .95rem; }
+  .field { display: block; margin-bottom: 16px; }
+  .field > span { display: block; font-size: .85rem; color: var(--ice); margin-bottom: 4px; font-weight: 500; }
+  .field input, .field textarea {
+    width: 100%; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 14px; font-size: 1rem; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47, 107, 255, .2); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: .7; }
+
+  /* ---------- Top bar ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px;
+    background: rgba(4, 6, 12, .72);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .titles { flex: 1; min-width: 0; text-align: center; }
+  .gallery-name {
+    font-weight: 800; font-size: 1.12rem; line-height: 1.4; letter-spacing: .03em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .designer-name { color: var(--muted); font-size: .78rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .designer-name::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin-inline-end: 6px; vertical-align: middle; }
+
+  /* equalizer روی دکمه موزیک */
+  .eq { position: absolute; bottom: 7px; inset-inline-end: 7px; display: none; align-items: flex-end; gap: 2px; height: 12px; }
+  .eq i { width: 3px; height: 4px; background: var(--blue2); border-radius: 2px; animation: eq .9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; }
+  .eq i:nth-child(3) { animation-delay: -.6s; }
+  body.playing .eq { display: flex; }
+  @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+
+  /* ---------- Home ---------- */
+  .home { position: relative; min-height: calc(100dvh - 67px); padding-bottom: 120px; overflow: hidden; }
+  .ambient {
+    position: absolute; inset: -40px -40px auto -40px; height: 75%;
+    background-size: cover; background-position: center;
+    filter: blur(60px) saturate(1.4) brightness(.55);
+    opacity: .55; transform: scale(1.1); pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 40%, transparent);
+            mask-image: linear-gradient(#000 40%, transparent);
+    transition: background-image .4s;
+  }
+  .stage-wrap {
+    position: relative; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px;
+    padding: 18px 8px 0; max-width: 1000px; margin: 0 auto;
+  }
+  .stage {
+    height: var(--stage-h); display: grid; place-items: center; touch-action: pan-y; user-select: none;
+  }
+  .frame { position: relative; display: inline-grid; place-items: center; padding: 16px; }
+  .frame img {
+    display: block; border-radius: 3px; cursor: zoom-in; background: var(--panel);
+    max-height: calc(var(--stage-h) - 32px);
+    max-width: min(900px, calc(100vw - 44px * 2 - 12px * 2 - 16px - 32px));
+    width: auto; height: auto;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .06);
+  }
+  .nav {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+    background: rgba(10, 17, 32, .75); color: var(--ice); display: grid; place-items: center;
+    transition: transform .12s, background .2s;
+  }
+  .nav:active { transform: scale(.9); background: var(--panel2); }
+
+  .counter { text-align: center; margin-top: 4px; color: var(--ice); letter-spacing: .12em; font-size: .85rem; font-weight: 500; }
+
+  .caption {
+    position: relative; width: min(640px, calc(100% - 28px)); margin: 14px auto 0;
+    background: rgba(10, 17, 32, .82); border: 1px solid var(--line); border-radius: 18px;
+    padding: 14px 16px 14px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .cap-date { font-size: .82rem; color: var(--blue2); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .cap-date::before { content: ''; width: 18px; height: 2px; background: var(--blue); border-radius: 2px; }
+  .cap-actions { display: flex; gap: 2px; }
+  .mini { width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent; color: var(--muted); display: grid; place-items: center; }
+  .mini:hover, .mini:active { background: var(--panel2); color: var(--ice); }
+  .mini.del:hover, .mini.del:active { color: var(--danger); }
+  .cap-note { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; min-height: 1.8em; }
+  .cap-note.empty { color: var(--muted); font-style: normal; cursor: pointer; }
+  .cap-edit textarea {
+    width: 100%; min-height: 90px; resize: vertical; background: var(--panel); border: 1px solid var(--blue);
+    border-radius: 12px; padding: 10px 12px; font-size: 1rem; outline: none;
+  }
+  .cap-edit .row { display: flex; gap: 8px; margin-top: 8px; }
+  .cap-edit .row .btn-main { padding: 8px 16px; width: auto; flex: 1; }
+
+  .empty-state { text-align: center; padding: 70px 24px 0; position: relative; }
+  .empty-frame { width: 190px; height: 190px; margin: 0 auto 22px; display: grid; place-items: center; --s: 28px; --t: 3px; color: var(--blue2); }
+  .empty-state h2 { font-size: 1.4rem; font-weight: 800; }
+  .empty-state p { color: var(--muted); margin: 6px auto 20px; max-width: 28ch; }
+  .empty-state .btn-main { width: auto; padding: 12px 28px; }
+
+  .fab {
+    position: fixed; z-index: 30; left: 0; right: 0; margin-inline: auto;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    width: 64px; height: 64px; border-radius: 50%; border: none; color: #fff;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--blue), #1B47C9);
+    box-shadow: 0 10px 34px rgba(47, 107, 255, .55), 0 0 0 6px rgba(47, 107, 255, .14);
+    transition: transform .12s;
+  }
+  .fab:active { transform: scale(.92); }
+
+  /* ---------- Overlays ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 50; }
+
+  /* Archive */
+  .archive { background: var(--bg); overflow-y: auto; }
+  .ar-head {
+    position: sticky; top: 0; z-index: 2; padding: 10px 12px 12px;
+    background: rgba(4, 6, 12, .88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .ar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ar-title { flex: 1; text-align: center; font-weight: 800; font-size: 1.1rem; }
+  .ar-title small { color: var(--muted); font-weight: 400; margin-inline-start: 6px; }
+  .search { position: relative; margin-top: 10px; }
+  .search svg { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 14px; color: var(--muted); pointer-events: none; }
+  .search input {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 44px; font-size: 1rem; outline: none;
+  }
+  .search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47, 107, 255, .2); }
+  .search input::placeholder { color: var(--muted); }
+  .search .clear { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-end: 6px; }
+
+  .grid { column-count: 2; column-gap: 10px; padding: 14px 12px 40px; max-width: 1100px; margin: 0 auto; }
+  @media (min-width: 640px) { .grid { column-count: 3; } }
+  @media (min-width: 1000px) { .grid { column-count: 4; } }
+  .tile {
+    position: relative; break-inside: avoid; margin-bottom: 10px; overflow: hidden;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+    display: block; width: 100%; padding: 0; text-align: start;
+  }
+  .tile img { display: block; width: 100%; height: auto; }
+  .tile.current { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(47, 107, 255, .4); }
+  .tile .meta {
+    position: absolute; inset-inline: 0; bottom: 0; padding: 26px 10px 8px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .88));
+    font-size: .74rem; line-height: 1.5;
+  }
+  .tile .meta b { display: block; font-weight: 400; color: var(--blue2); }
+  .tile .meta span { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .no-results { text-align: center; color: var(--muted); padding: 60px 20px; }
+
+  /* Bottom sheet (upload) */
+  .sheet { background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-card {
+    width: min(560px, 100%); max-height: 92dvh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line); border-bottom: none;
+    border-radius: 26px 26px 0 0; padding: 12px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    animation: rise .28s ease-out;
+  }
+  @keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+  .sheet-card h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 12px; }
+  .drop {
+    display: grid; place-items: center; gap: 6px; text-align: center; padding: 26px 14px; margin-bottom: 14px;
+    border: 1.5px dashed var(--blue); border-radius: 18px; background: rgba(47, 107, 255, .06); color: var(--ice); cursor: pointer;
+  }
+  .drop.drag { background: rgba(47, 107, 255, .18); }
+  .drop small { color: var(--muted); }
+  .previews { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .previews div { aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--panel2); display: grid; place-items: center; font-size: .85rem; color: var(--ice); }
+  .previews img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sheet-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .progress-text { text-align: center; color: var(--ice); font-size: .88rem; margin-bottom: 10px; }
+
+  /* Settings modal */
+  .modal { background: rgba(0, 0, 0, .65); display: grid; place-items: center; padding: 20px; }
+  .modal-card { width: min(420px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px 18px; animation: rise .25s ease-out; }
+  .modal-card h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 14px; }
+  .storage { color: var(--muted); font-size: .82rem; margin: -2px 0 16px; }
+  .modal-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+  /* Lightbox */
+  .lightbox { background: #000; display: grid; place-items: center; z-index: 70; touch-action: pan-x pan-y pinch-zoom; }
+  .lightbox img { max-width: 100vw; max-height: 100dvh; object-fit: contain; }
+  .lb-close { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); inset-inline-start: 14px; background: rgba(10, 17, 32, .8); }
+
+  /* Music panel */
+  .music-wrap { z-index: 60; background: rgba(0, 0, 0, .5); }
+  .mpanel {
+    position: absolute; top: 66px; left: 10px; width: min(380px, calc(100% - 20px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 14px 14px 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .7); animation: drop .22s ease-out;
+  }
+  @keyframes drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .mp-head b { font-weight: 800; }
+  .mp-head small { color: var(--muted); margin-inline-start: 6px; font-weight: 400; }
+  .now-name { font-weight: 700; min-height: 1.8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ice); }
+  .seek { --p: 0%; width: 100%; margin: 4px 0 0; height: 24px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .seek::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--blue) var(--p), rgba(255, 255, 255, .14) var(--p)); }
+  .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-shadow: 0 0 10px rgba(47, 107, 255, .7); }
+  .seek::-moz-range-track { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .14); }
+  .seek::-moz-range-progress { height: 5px; border-radius: 3px; background: var(--blue); }
+  .seek::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); }
+  .times { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; direction: ltr; }
+  .ctrls { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 10px; direction: ltr; }
+  .ctrls .icon-round { width: 44px; height: 44px; }
+  .ctrls .play { width: 56px; height: 56px; background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 6px 22px rgba(47, 107, 255, .5); }
+  .song-list { list-style: none; max-height: 34dvh; overflow-y: auto; margin: 0 -4px 10px; padding: 0 4px; }
+  .song-list li {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; cursor: pointer;
+  }
+  .song-list li:hover { background: var(--panel2); }
+  .song-list li.playing { background: rgba(47, 107, 255, .16); color: var(--ice); }
+  .song-list .num { width: 22px; text-align: center; color: var(--muted); font-size: .8rem; flex: none; }
+  .song-list .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .92rem; }
+  .song-empty { color: var(--muted); text-align: center; font-size: .88rem; padding: 10px 0 14px; }
+  .mp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mp-foot .limit { color: var(--muted); font-size: .76rem; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: 90vw; z-index: 90;
+    top: calc(76px + env(safe-area-inset-top, 0px));
+    background: var(--panel2); border: 1px solid var(--blue); color: var(--text);
+    border-radius: 14px; padding: 9px 16px; font-size: .92rem; font-weight: 500;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 20px rgba(47, 107, 255, .3);
+    opacity: 0; transform: translateY(-14px); pointer-events: none; transition: opacity .25s, transform .25s;
+  }
+  .toast.low { top: auto; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); transform: translateY(14px); }
+  .toast.show { opacity: 1; transform: none; }
+
+  @media (min-width: 700px) {
+    .stage-wrap { grid-template-columns: 56px 1fr 56px; }
+    .nav { width: 52px; height: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ خوش‌آمدگویی (فقط بار اول) ============ -->
+<section class="welcome" id="welcome" hidden>
+  <form class="welcome-inner crop" id="welcomeForm" autocomplete="off">
+    <div class="w-logo" aria-hidden="true">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" fill="#04060C"/>
+        <g fill="none" stroke="#2F6BFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 34V24H34M66 24H76V34M76 66V76H66M34 76H24V66"/>
+        </g>
+        <g stroke="#2F6BFF" stroke-width="1.6"><path d="M32 66V34M68 34V66"/></g>
+        <path d="M32 66C32 34 68 66 68 34" fill="none" stroke="#8FB1FF" stroke-width="4.6" stroke-linecap="round"/>
+        <g fill="#04060C" stroke="#2F6BFF" stroke-width="1.4"><circle cx="32" cy="34" r="3"/><circle cx="68" cy="66" r="3"/></g>
+        <g fill="#fff" stroke="#2F6BFF" stroke-width="1.4"><rect x="28.4" y="62.4" width="7.2" height="7.2"/><rect x="64.4" y="30.4" width="7.2" height="7.2"/></g>
+      </svg>
+    </div>
+    <h1>خوش اومدی</h1>
+    <p class="sub">قبل از شروع، گالری خودت رو شخصی‌سازی کن.</p>
+    <label class="field"><span>اسم تو (طراح)</span>
+      <input id="inName" type="text" maxlength="40" placeholder="مثلاً: نیما" required>
+    </label>
+    <label class="field"><span>اسم گالری</span>
+      <input id="inGallery" type="text" maxlength="40" placeholder="مثلاً: دنیای رنگ‌ها" required>
+    </label>
+    <button class="btn-main" type="submit">ساخت گالری</button>
+  </form>
+</section>
+
+<!-- ============ برنامه ============ -->
+<div id="app" hidden>
+  <header class="top">
+    <button class="icon-round" id="menuBtn" type="button" aria-label="منو و همه‌ی طرح‌ها">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <div class="titles">
+      <div class="gallery-name" id="gName"></div>
+      <div class="designer-name" id="dName"></div>
+    </div>
+    <button class="icon-round" id="musicBtn" type="button" aria-label="موزیک">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </header>
+
+  <main class="home" id="home">
+    <div class="ambient" id="ambient"></div>
+
+    <div class="stage-wrap" id="stageWrap" hidden>
+      <button class="nav" id="prevBtn" type="button" aria-label="طرح قبلی">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="stage" id="stage">
+        <div class="frame crop" id="frame"><img id="mainImg" alt="طرح"></div>
+      </div>
+      <button class="nav" id="nextBtn" type="button" aria-label="طرح بعدی">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+    </div>
+    <div class="counter" id="counter" hidden></div>
+
+    <section class="caption" id="caption" hidden></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <div class="empty-frame crop">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>
+      </div>
+      <h2>گالریت هنوز خالیه</h2>
+      <p>اولین طرحت رو اضافه کن تا اینجا زنده بشه.</p>
+      <button class="btn-main" type="button" id="emptyAdd">افزودن اولین طرح</button>
+    </div>
+  </main>
+
+  <button class="fab" id="fab" type="button" aria-label="افزودن طرح">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</div>
+
+<!-- ============ منو: همه‌ی طرح‌ها ============ -->
+<section class="overlay archive" id="archive" hidden>
+  <div class="ar-head">
+    <div class="ar-row">
+      <button class="icon-round" id="arClose" type="button" aria-label="بستن">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="ar-title">همه‌ی طرح‌ها<small id="arCount"></small></div>
+      <button class="icon-round" id="settingsBtn" type="button" aria-label="تنظیمات">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+      </button>
+    </div>
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="جستجو در یادداشت‌ها و تاریخ‌ها..." autocomplete="off">
+      <button class="mini clear" id="searchClear" type="button" aria-label="پاک کردن" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="no-results" id="noResults" hidden>طرحی پیدا نشد.</p>
+</section>
+
+<!-- ============ افزودن طرح ============ -->
+<section class="overlay sheet" id="uploadSheet" hidden>
+  <div class="sheet-card" id="uploadCard">
+    <div class="grab"></div>
+    <h2>افزودن طرح</h2>
+    <label class="drop" id="drop">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+      <b>انتخاب عکس طرح</b>
+      <small>می‌تونی چندتا رو با هم انتخاب کنی</small>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    </label>
+    <div class="previews" id="previews" hidden></div>
+    <label class="field"><span id="noteLabel">یادداشت شخصی (اختیاری)</span>
+      <textarea id="noteInput" rows="3" maxlength="600" placeholder="یه چیز خوشگل زیر این طرح بنویس..."></textarea>
+    </label>
+    <p class="progress-text" id="upProgress" hidden></p>
+    <div class="sheet-actions">
+      <button class="btn-main" id="saveBtn" type="button" disabled>ذخیره در گالری</button>
+      <button class="btn-ghost" id="upCancel" type="button">انصراف</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ تنظیمات ============ -->
+<section class="overlay modal" id="settings" hidden style="z-index:65">
+  <div class="modal-card">
+    <h2>تنظیمات گالری</h2>
+    <label class="field"><span>اسم تو (طراح)</span><input id="setName" type="text" maxlength="40"></label>
+    <label class="field"><span>اسم گالری</span><input id="setGallery" type="text" maxlength="40"></label>
+    <p class="storage" id="storageInfo"></p>
+    <div class="modal-actions">
+      <button class="btn-main" id="setSave" type="button">ذخیره</button>
+      <button class="btn-ghost" id="setCancel" type="button">بستن</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ نمایش تمام‌صفحه ============ -->
+<section class="overlay lightbox" id="lightbox" hidden>
+  <img id="lbImg" alt="">
+  <button class="icon-round lb-close" id="lbClose" type="button" aria-label="بستن">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</section>
+
+<!-- ============ موزیک ============ -->
+<section class="overlay music-wrap" id="musicWrap" hidden>
+  <div class="mpanel" role="dialog" aria-label="موزیک‌ها">
+    <div class="mp-head">
+      <div><b>موزیک‌ها</b><small id="songCount"></small></div>
+      <button class="mini" id="mpClose" type="button" aria-label="بستن">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="now-name" id="nowName">هنوز آهنگی انتخاب نشده</div>
+    <input class="seek" id="seek" type="range" min="0" max="100" value="0" step="0.1" dir="ltr" aria-label="موقعیت آهنگ">
+    <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="ctrls">
+      <button class="icon-round" id="prevSong" type="button" aria-label="آهنگ قبلی">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+      </button>
+      <button class="icon-round play" id="playBtn" type="button" aria-label="پخش / توقف">
+        <svg id="playIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="icon-round" id="nextSong" type="button" aria-label="آهنگ بعدی">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+      </button>
+    </div>
+    <ul class="song-list" id="songList"></ul>
+    <div class="mp-foot">
+      <label class="btn-soft">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        افزودن آهنگ
+        <input type="file" id="songInput" accept="audio/*" multiple hidden>
+      </label>
+      <span class="limit" id="songLimit"></span>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+(function () {
+  'use strict';
+
+  // ================= کمکی‌ها =================
+  const $ = (s) => document.querySelector(s);
+  const toFa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MAX_SONGS = 50;
+
+  const dFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' });
+  const dNum = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'numeric', year: 'numeric' });
+  const tFmt = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' });
+  const fullDate = (ms) => `${dFmt.format(ms)} · ${tFmt.format(ms)}`;
+
+  const FA = '۰۱۲۳۴۵۶۷۸۹', AR = '٠١٢٣٤٥٦٧٨٩';
+  const norm = (s) => String(s || '').toLowerCase()
+    .replace(/[۰-۹]/g, (d) => FA.indexOf(d)).replace(/[٠-٩]/g, (d) => AR.indexOf(d))
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').trim();
+
+  // ذخیره‌ی کوچک (اسم‌ها) در localStorage
+  const mem = {};
+  const ls = {
+    get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return mem[k] ?? null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; } }
+  };
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg; t.classList.toggle('low', stack.length > 0); t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ================= دیتابیس (IndexedDB) =================
+  let dbp;
+  function openDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('folio-db', 1);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        db.createObjectStore('designs', { keyPath: 'id' });   // اطلاعات + تصویر کوچک
+        db.createObjectStore('files', { keyPath: 'id' });     // تصویر اصلی
+        db.createObjectStore('songs', { keyPath: 'id' });     // آهنگ‌ها
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function dbDo(store, mode, fn) {
+    return dbp.then((db) => new Promise((res, rej) => {
+      const t = db.transaction(store, mode);
+      const out = fn(t.objectStore(store));
+      t.oncomplete = () => res(out ? out.result : undefined);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    }));
+  }
+  const dbAll = (s) => dbDo(s, 'readonly', (o) => o.getAll());
+  const dbGet = (s, id) => dbDo(s, 'readonly', (o) => o.get(id));
+  const dbPut = (s, v) => dbDo(s, 'readwrite', (o) => o.put(v));
+  const dbDel = (s, id) => dbDo(s, 'readwrite', (o) => o.delete(id));
+
+  // ================= مدیریت لایه‌ها (دکمه‌ی Back گوشی) =================
+  const stack = [];
+  let ignorePop = 0;
+  function openOv(el) {
+    if (stack.includes(el)) return;
+    el.hidden = false; stack.push(el);
+    document.body.classList.add('noscroll');
+    history.pushState({ ov: stack.length }, '');
+  }
+  function closeOv(el) {
+    const i = stack.indexOf(el);
+    if (i < 0) return;
+    el.hidden = true; stack.splice(i, 1);
+    if (!stack.length) document.body.classList.remove('noscroll');
+    ignorePop++; history.back();
+  }
+  window.addEventListener('popstate', () => {
+    if (ignorePop > 0) { ignorePop--; return; }
+    const el = stack.pop();
+    if (el) { el.hidden = true; if (!stack.length) document.body.classList.remove('noscroll'); }
+  });
+
+  // ================= پروفایل / خوش‌آمدگویی =================
+  let profile = ls.get('folio:profile');
+
+  function applyProfile() {
+    $('#gName').textContent = profile.gallery;
+    $('#dName').textContent = profile.designer;
+    document.title = profile.gallery + ' · Folio';
+  }
+
+  $('#welcomeForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const designer = $('#inName').value.trim(), gallery = $('#inGallery').value.trim();
+    if (!designer || !gallery) return;
+    profile = { designer, gallery };
+    ls.set('folio:profile', profile);
+    $('#welcome').hidden = true; $('#app').hidden = false;
+    applyProfile(); renderHome();
+    toast(`خوش اومدی ${designer} ✨`);
+  });
+
+  // ================= طرح‌ها =================
+  let designs = [];
+  let idx = 0;
+  const thumbUrls = new Map();     // id → url
+  const fullUrls = new Map();      // id → url (حداکثر چندتا)
+  const FULL_LIMIT = 8;
+
+  function thumbUrl(d) {
+    if (!thumbUrls.has(d.id)) thumbUrls.set(d.id, URL.createObjectURL(d.thumb));
+    return thumbUrls.get(d.id);
+  }
+  async function fullUrl(d) {
+    if (fullUrls.has(d.id)) {
+      const u = fullUrls.get(d.id); fullUrls.delete(d.id); fullUrls.set(d.id, u); return u;
+    }
+    const rec = await dbGet('files', d.id);
+    if (!rec) return thumbUrl(d);
+    const u = URL.createObjectURL(rec.blob);
+    fullUrls.set(d.id, u);
+    while (fullUrls.size > FULL_LIMIT) {
+      const first = fullUrls.keys().next().value;
+      URL.revokeObjectURL(fullUrls.get(first)); fullUrls.delete(first);
+    }
+    return u;
+  }
+  function indexText(d) {
+    d._s = norm(`${d.note || ''} ${dFmt.format(d.created)} ${dNum.format(d.created)}`);
+  }
+
+  async function loadDesigns() {
+    designs = await dbAll('designs');
+    designs.sort((a, b) => b.created - a.created);
+    designs.forEach(indexText);
+  }
+
+  // ---------- صفحه‌ی اصلی ----------
+  let editing = false;
+  const mainImg = $('#mainImg');
+  let showToken = 0;
+
+  function renderHome(animDir) {
+    const has = designs.length > 0;
+    $('#emptyState').hidden = has;
+    $('#stageWrap').hidden = !has;
+    $('#counter').hidden = !has;
+    $('#caption').hidden = !has;
+    if (!has) { $('#ambient').style.backgroundImage = 'none'; return; }
+
+    if (idx >= designs.length) idx = designs.length - 1;
+    if (idx < 0) idx = 0;
+    const d = designs[idx];
+    const token = ++showToken;
+
+    $('#counter').textContent = `${toFa(idx + 1)} / ${toFa(designs.length)}`;
+    const multi = designs.length > 1;
+    $('#prevBtn').style.visibility = multi ? 'visible' : 'hidden';
+    $('#nextBtn').style.visibility = multi ? 'visible' : 'hidden';
+    $('#ambient').style.backgroundImage = `url("${thumbUrl(d)}")`;
+    ls.set('folio:last', d.id);
+
+    // اول تصویر کوچک (فوری)، بعد تصویر اصلی
+    mainImg.src = thumbUrl(d);
+    mainImg.alt = d.note || 'طرح';
+    fullUrl(d).then((u) => {
+      if (token !== showToken) return;
+      const pre = new Image();
+      pre.onload = () => { if (token === showToken) mainImg.src = u; };
+      pre.src = u;
+    });
+    // پیش‌بارگذاری همسایه‌ها
+    if (multi) {
+      [designs[(idx + 1) % designs.length], designs[(idx - 1 + designs.length) % designs.length]]
+        .forEach((n) => { fullUrl(n).catch(() => {}); });
+    }
+
+    if (animDir && !reduceMotion && mainImg.animate) {
+      mainImg.animate(
+        [{ opacity: 0, transform: `translateX(${animDir * 36}px) scale(.98)` }, { opacity: 1, transform: 'none' }],
+        { duration: 280, easing: 'ease-out' }
+      );
+    }
+    renderCaption();
+  }
+
+  const ICON_EDIT = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+  const ICON_TRASH = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+
+  function renderCaption() {
+    const d = designs[idx];
+    if (!d) return;
+    const box = $('#caption');
+    if (editing) {
+      box.innerHTML =
+        `<div class="cap-top"><span class="cap-date">${fullDate(d.created)}</span></div>` +
+        `<div class="cap-edit"><textarea id="noteEdit" maxlength="600" placeholder="یه چیز خوشگل بنویس...">${esc(d.note || '')}</textarea>` +
+        `<div class="row"><button class="btn-main" id="noteSave" type="button">ذخیره</button><button class="btn-ghost" id="noteCancel" type="button">انصراف</button></div></div>`;
+      const ta = $('#noteEdit'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      $('#noteSave').onclick = async () => {
+        d.note = ta.value.trim(); indexText(d);
+        await dbPut('designs', stripMeta(d));
+        editing = false; renderCaption(); toast('یادداشت ذخیره شد');
+      };
+      $('#noteCancel').onclick = () => { editing = false; renderCaption(); };
+      return;
+    }
+    box.innerHTML =
+      `<div class="cap-top"><span class="cap-date">${fullDate(d.created)}</span>` +
+      `<div class="cap-actions"><button class="mini" id="editBtn" type="button" aria-label="ویرایش یادداشت">${ICON_EDIT}</button>` +
+      `<button class="mini del" id="delBtn" type="button" aria-label="حذف طرح">${ICON_TRASH}</button></div></div>` +
+      (d.note
+        ? `<div class="cap-note">${esc(d.note)}</div>`
+        : `<div class="cap-note empty" id="addNote">یه یادداشت برای این طرح بنویس...</div>`);
+    $('#editBtn').onclick = () => { editing = true; renderCaption(); };
+    const an = $('#addNote'); if (an) an.onclick = () => { editing = true; renderCaption(); };
+    $('#delBtn').onclick = deleteCurrent;
+  }
+
+  // فقط فیلدهای ذخیره‌شدنی (بدون فیلدهای موقت)
+  function stripMeta(d) {
+    return { id: d.id, created: d.created, note: d.note || '', thumb: d.thumb, tw: d.tw, th: d.th };
+  }
+
+  async function deleteCurrent() {
+    const d = designs[idx];
+    if (!d || !confirm('این طرح برای همیشه حذف بشه؟')) return;
+    await dbDel('designs', d.id); await dbDel('files', d.id);
+    [thumbUrls, fullUrls].forEach((m) => { if (m.has(d.id)) { URL.revokeObjectURL(m.get(d.id)); m.delete(d.id); } });
+    designs.splice(idx, 1);
+    editing = false;
+    if (idx >= designs.length) idx = Math.max(0, designs.length - 1);
+    renderHome(); toast('طرح حذف شد');
+  }
+
+  function go(dir) {
+    if (designs.length < 2) return;
+    idx = (idx + dir + designs.length) % designs.length;
+    editing = false;
+    renderHome(dir);
+  }
+  $('#nextBtn').addEventListener('click', () => go(1));
+  $('#prevBtn').addEventListener('click', () => go(-1));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea')) return;
+    if (e.key === 'Escape' && stack.length) { closeOv(stack[stack.length - 1]); return; }
+    if (stack.length) return;
+    if (e.key === 'ArrowLeft') go(1);
+    if (e.key === 'ArrowRight') go(-1);
+  });
+
+  // کشیدن انگشت روی تصویر (به چپ = بعدی)
+  (function () {
+    const stage = $('#stage');
+    let sx = 0, sy = 0, down = false;
+    stage.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; sy = e.clientY; stage._swiped = false; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!down) return; down = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        stage._swiped = true;
+        go(dx < 0 ? 1 : -1);
+      }
+    });
+    stage.addEventListener('pointercancel', () => { down = false; });
+  })();
+
+  // تمام‌صفحه
+  mainImg.addEventListener('click', async () => {
+    if ($('#stage')._swiped) return;
+    const d = designs[idx]; if (!d) return;
+    $('#lbImg').src = thumbUrl(d);
+    openOv($('#lightbox'));
+    const u = await fullUrl(d);
+    if (!$('#lightbox').hidden) $('#lbImg').src = u;
+  });
+  $('#lightbox').addEventListener('click', () => closeOv($('#lightbox')));
+
+  // ================= منو: همه‌ی طرح‌ها + جستجو =================
+  const searchInput = $('#searchInput');
+  function renderGrid() {
+    const q = norm(searchInput.value);
+    const words = q ? q.split(/\s+/) : [];
+    const list = designs.map((d, i) => ({ d, i })).filter(({ d }) => words.every((w) => d._s.includes(w)));
+    $('#arCount').textContent = q ? `(${toFa(list.length)} از ${toFa(designs.length)})` : `(${toFa(designs.length)})`;
+    $('#searchClear').hidden = !q;
+    const grid = $('#grid');
+    grid.innerHTML = '';
+    $('#noResults').hidden = list.length > 0;
+    $('#noResults').textContent = designs.length ? 'طرحی با این مشخصات پیدا نشد.' : 'هنوز طرحی اضافه نکرده‌ای.';
+    list.forEach(({ d, i }) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tile' + (i === idx ? ' current' : '');
+      const img = document.createElement('img');
+      img.src = thumbUrl(d); img.alt = d.note || 'طرح'; img.loading = 'lazy';
+      if (d.tw && d.th) img.style.aspectRatio = `${d.tw} / ${d.th}`;
+      const meta = document.createElement('div'); meta.className = 'meta';
+      meta.innerHTML = `<b>${dFmt.format(d.created)}</b>` + (d.note ? `<span>${esc(d.note)}</span>` : '');
+      b.append(img, meta);
+      b.addEventListener('click', () => { idx = i; editing = false; closeOv($('#archive')); renderHome(); });
+      grid.appendChild(b);
+    });
+  }
+  $('#menuBtn').addEventListener('click', () => {
+    searchInput.value = ''; renderGrid(); openOv($('#archive')); $('#archive').scrollTop = 0;
+  });
+  $('#arClose').addEventListener('click', () => closeOv($('#archive')));
+  searchInput.addEventListener('input', renderGrid);
+  $('#searchClear').addEventListener('click', () => { searchInput.value = ''; renderGrid(); searchInput.focus(); });
+
+  // ================= افزودن طرح =================
+  let picked = [];
+  const fileInput = $('#fileInput');
+
+  function resetUpload() {
+    picked = []; fileInput.value = ''; $('#noteInput').value = '';
+    $('#previews').innerHTML = ''; $('#previews').hidden = true;
+    $('#saveBtn').disabled = true; $('#upProgress').hidden = true;
+    $('#noteLabel').textContent = 'یادداشت شخصی (اختیاری)';
+  }
+  function openUpload() { resetUpload(); openOv($('#uploadSheet')); }
+  $('#fab').addEventListener('click', openUpload);
+  $('#emptyAdd').addEventListener('click', openUpload);
+  $('#upCancel').addEventListener('click', () => closeOv($('#uploadSheet')));
+  $('#uploadSheet').addEventListener('click', (e) => { if (e.target === $('#uploadSheet')) closeOv($('#uploadSheet')); });
+
+  function setPicked(files) {
+    picked = [...files].filter((f) => f.type.startsWith('image/'));
+    const pv = $('#previews'); pv.innerHTML = '';
+    picked.slice(0, 8).forEach((f) => {
+      const div = document.createElement('div'); const im = new Image();
+      im.src = URL.createObjectURL(f); im.onload = () => URL.revokeObjectURL(im.src);
+      div.appendChild(im); pv.appendChild(div);
+    });
+    if (picked.length > 8) { const more = document.createElement('div'); more.textContent = '+' + toFa(picked.length - 8); pv.appendChild(more); }
+    pv.hidden = picked.length === 0;
+    $('#saveBtn').disabled = picked.length === 0;
+    $('#noteLabel').textContent = picked.length > 1 ? 'یادداشت (برای همه‌ی این عکس‌ها، اختیاری)' : 'یادداشت شخصی (اختیاری)';
+  }
+  fileInput.addEventListener('change', () => setPicked(fileInput.files));
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.length) setPicked(e.dataTransfer.files); });
+
+  async function makeThumb(file) {
+    const bmp = await createImageBitmap(file);
+    const max = 520, s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0A1120'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.84));
+    return { blob, w, h };
+  }
+
+  $('#saveBtn').addEventListener('click', async () => {
+    if (!picked.length) return;
+    const btn = $('#saveBtn'), pg = $('#upProgress');
+    btn.disabled = true; pg.hidden = false;
+    const note = $('#noteInput').value.trim();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const now = Date.now(); let ok = 0, fail = 0;
+    for (let i = 0; i < picked.length; i++) {
+      pg.textContent = `در حال ذخیره ${toFa(i + 1)} از ${toFa(picked.length)}...`;
+      const f = picked[i];
+      try {
+        const t = await makeThumb(f);
+        const id = uid();
+        await dbPut('files', { id, blob: f });
+        await dbPut('designs', { id, created: now + (picked.length - i), note, thumb: t.blob, tw: t.w, th: t.h });
+        ok++;
+      } catch (err) { fail++; }
+    }
+    await loadDesigns();
+    idx = 0; editing = false;
+    closeOv($('#uploadSheet'));
+    renderHome(1);
+    if (ok) toast(ok > 1 ? `${toFa(ok)} طرح به گالری اضافه شد ✨` : 'طرح به گالری اضافه شد ✨');
+    if (fail) setTimeout(() => toast(`${toFa(fail)} فایل ذخیره نشد (فرمت یا فضا مشکل داشت)`), ok ? 2800 : 0);
+  });
+
+  // ================= تنظیمات =================
+  async function showStorage() {
+    const el = $('#storageInfo');
+    try {
+      const e = await navigator.storage.estimate();
+      const mb = (n) => toFa((n / 1048576).toFixed(n > 1e10 ? 0 : 1)).replace('.', '٫');
+      el.textContent = `فضای مصرفی: ${mb(e.usage)} مگابایت از حدود ${mb(e.quota)} مگابایت`;
+    } catch (err) { el.textContent = ''; }
+  }
+  $('#settingsBtn').addEventListener('click', () => {
+    $('#setName').value = profile.designer; $('#setGallery').value = profile.gallery;
+    showStorage(); openOv($('#settings'));
+  });
+  $('#setCancel').addEventListener('click', () => closeOv($('#settings')));
+  $('#settings').addEventListener('click', (e) => { if (e.target === $('#settings')) closeOv($('#settings')); });
+  $('#setSave').addEventListener('click', () => {
+    const n = $('#setName').value.trim(), g = $('#setGallery').value.trim();
+    if (!n || !g) { toast('هر دو اسم لازمه'); return; }
+    profile = { designer: n, gallery: g }; ls.set('folio:profile', profile);
+    applyProfile(); closeOv($('#settings')); toast('ذخیره شد');
+  });
+
+  // ================= موزیک =================
+  const audio = $('#audio');
+  let songs = [], curId = null, curUrl = null;
+  const fmtTime = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+
+  async function loadSongs() {
+    songs = await dbAll('songs');
+    songs.sort((a, b) => a.added - b.added);
+  }
+
+  function renderSongs() {
+    $('#songCount').textContent = songs.length ? `(${toFa(songs.length)})` : '';
+    $('#songLimit').textContent = `حداکثر ${toFa(MAX_SONGS)} آهنگ`;
+    const ul = $('#songList'); ul.innerHTML = '';
+    if (!songs.length) {
+      const li = document.createElement('li'); li.className = 'song-empty'; li.style.cursor = 'default';
+      li.textContent = 'هنوز آهنگی اضافه نکرده‌ای.';
+      ul.appendChild(li);
+    }
+    songs.forEach((s, i) => {
+      const li = document.createElement('li');
+      if (s.id === curId) li.classList.add('playing');
+      li.innerHTML = `<span class="num">${toFa(i + 1)}</span><span class="nm">${esc(s.name)}</span>`;
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'mini'; del.setAttribute('aria-label', 'حذف آهنگ');
+      del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      del.addEventListener('click', (e) => { e.stopPropagation(); removeSong(s.id); });
+      li.appendChild(del);
+      li.addEventListener('click', () => playSong(s.id));
+      ul.appendChild(li);
+    });
+    const cur = songs.find((s) => s.id === curId);
+    $('#nowName').textContent = cur ? cur.name : 'هنوز آهنگی انتخاب نشده';
+  }
+
+  async function playSong(id) {
+    const s = songs.find((x) => x.id === id); if (!s) return;
+    if (curUrl) URL.revokeObjectURL(curUrl);
+    curUrl = URL.createObjectURL(s.blob);
+    audio.src = curUrl; curId = id; ls.set('folio:song', id);
+    renderSongs();
+    try { await audio.play(); } catch (e) { toast('این آهنگ پخش نشد'); }
+    if ('mediaSession' in navigator && window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: s.name, artist: profile ? profile.gallery : 'Folio',
+        artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+      });
+    }
+  }
+  function stepSong(dir) {
+    if (!songs.length) { toast('اول چندتا آهنگ اضافه کن'); return; }
+    let i = songs.findIndex((s) => s.id === curId);
+    i = i < 0 ? 0 : (i + dir + songs.length) % songs.length;
+    playSong(songs[i].id);
+  }
+  function togglePlay() {
+    if (!songs.length) { toast('اول چندتا آهنگ اضافه کن'); return; }
+    if (!curId || !audio.src) { const last = ls.get('folio:song'); playSong(songs.some((s) => s.id === last) ? last : songs[0].id); return; }
+    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  }
+  async function removeSong(id) {
+    if (!confirm('این آهنگ حذف بشه؟')) return;
+    if (id === curId) { audio.pause(); audio.removeAttribute('src'); audio.load(); curId = null; }
+    await dbDel('songs', id); await loadSongs(); renderSongs(); syncPlayState();
+  }
+
+  function syncPlayState() {
+    const playing = !audio.paused && !audio.ended && !!curId;
+    document.body.classList.toggle('playing', playing);
+    $('#musicBtn').classList.toggle('on', playing);
+    $('#playIcon').innerHTML = playing ? PAUSE : PLAY;
+  }
+  audio.addEventListener('play', syncPlayState);
+  audio.addEventListener('pause', syncPlayState);
+  audio.addEventListener('ended', () => stepSong(1));          // خودکار برو آهنگ بعدی
+  audio.addEventListener('error', () => { if (curId) { toast('آهنگ خراب بود، می‌رم بعدی'); setTimeout(() => stepSong(1), 600); } });
+  audio.addEventListener('loadedmetadata', () => { $('#tDur').textContent = fmtTime(audio.duration); });
+  audio.addEventListener('timeupdate', () => {
+    if (!seeking && audio.duration) { const v = (audio.currentTime / audio.duration) * 100; $('#seek').value = v; $('#seek').style.setProperty('--p', v + '%'); }
+    $('#tCur').textContent = fmtTime(audio.currentTime);
+  });
+  let seeking = false;
+  const seek = $('#seek');
+  seek.addEventListener('input', () => { seeking = true; seek.style.setProperty('--p', seek.value + '%'); if (audio.duration) $('#tCur').textContent = fmtTime(seek.value / 100 * audio.duration); });
+  seek.addEventListener('change', () => { if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration; seeking = false; });
+
+  $('#playBtn').addEventListener('click', togglePlay);
+  $('#nextSong').addEventListener('click', () => stepSong(1));
+  $('#prevSong').addEventListener('click', () => stepSong(-1));
+
+  $('#musicBtn').addEventListener('click', () => { renderSongs(); openOv($('#musicWrap')); });
+  $('#mpClose').addEventListener('click', () => closeOv($('#musicWrap')));
+  $('#musicWrap').addEventListener('click', (e) => { if (e.target === $('#musicWrap')) closeOv($('#musicWrap')); });
+
+  $('#songInput').addEventListener('change', async (e) => {
+    const files = [...e.target.files].filter((f) => f.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name));
+    e.target.value = '';
+    if (!files.length) return;
+    const room = MAX_SONGS - songs.length;
+    if (room <= 0) { toast(`حداکثر ${toFa(MAX_SONGS)} آهنگ`); return; }
+    const take = files.slice(0, room);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const base = Date.now();
+    for (let i = 0; i < take.length; i++) {
+      try {
+        await dbPut('songs', { id: uid(), name: take[i].name.replace(/\.[^.]+$/, ''), blob: take[i], added: base + i });
+      } catch (err) { toast('فضای کافی برای ذخیره نبود'); break; }
+    }
+    await loadSongs(); renderSongs();
+    toast(take.length < files.length ? `فقط ${toFa(take.length)} آهنگ جا شد` : `${toFa(take.length)} آهنگ اضافه شد 🎵`);
+  });
+
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', () => audio.play());
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+      navigator.mediaSession.setActionHandler('nexttrack', () => stepSong(1));
+      navigator.mediaSession.setActionHandler('previoustrack', () => stepSong(-1));
+    } catch (e) { /* مرورگر پشتیبانی نمی‌کند */ }
+  }
+
+  // ================= شروع =================
+  async function init() {
+    try {
+      dbp = openDB();
+      await dbp;
+      await loadDesigns();
+      await loadSongs();
+    } catch (e) {
+      toast('ذخیره‌سازی در این مرورگر کار نمی‌کند (حالت خصوصی؟)');
+      dbp = Promise.reject(e); dbp.catch(() => {});
+    }
+    const last = ls.get('folio:last');
+    const li = designs.findIndex((d) => d.id === last);
+    idx = li >= 0 ? li : 0;
+
+    if (profile && profile.designer && profile.gallery) {
+      $('#app').hidden = false; applyProfile(); renderHome();
+    } else {
+      $('#welcome').hidden = false; $('#inName').focus();
+    }
+    renderSongs(); syncPlayState();
+  }
+  init();
+
+  // ================= نصب به‌عنوان اپ (آفلاین) =================
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>
